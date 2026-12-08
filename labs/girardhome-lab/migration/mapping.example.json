@@ -1,0 +1,64 @@
+{
+  "formatVersion": 1,
+  "existingFoundryOrigins": [
+    "https://<existing-foundry-account>.services.ai.azure.com"
+  ],
+  "backends": {
+    "<source-openai-backend-id>": {
+      "targetId": "existing-foundry-openai",
+      "expectedUrl": "https://<existing-foundry-account>.services.ai.azure.com/openai/v1",
+      "createIfMissing": true
+    },
+    "<source-anthropic-backend-id>": {
+      "targetId": "existing-foundry-anthropic",
+      "expectedUrl": "https://<existing-foundry-account>.services.ai.azure.com/anthropic",
+      "createIfMissing": true
+    },
+    "<source-decision-backend-id>": {
+      "targetId": "existing-foundry-decision",
+      "expectedUrl": "https://<existing-foundry-account>.services.ai.azure.com/providers/microsoft/v1/systemone",
+      "createIfMissing": true
+    }
+  },
+  "loggers": {
+    "azuremonitor": "azuremonitor",
+    "appinsights-logger": "existing-appinsights-logger"
+  },
+  "namedValues": {},
+  "reviewedSecretNamedValues": [],
+  "policyFragments": {},
+  "apiVersionSets": {},
+  "authorizationServers": {},
+  "openidConnectProviders": {},
+  "apiIds": {},
+  "apiOverrides": {
+    "inference-api": {
+      "subscriptionRequired": false,
+      "subscriptionKeyParameterNames": {
+        "header": "api-key",
+        "query": "api-key",
+        "bearer": "disabled"
+      }
+    },
+    "anthropic-inference-api": {
+      "subscriptionRequired": false,
+      "subscriptionKeyParameterNames": {
+        "header": "api-key",
+        "query": "api-key",
+        "bearer": "disabled"
+      }
+    },
+    "decision-inference-api": {
+      "subscriptionRequired": false,
+      "subscriptionKeyParameterNames": {
+        "header": "api-key",
+        "query": "api-key",
+        "bearer": "disabled"
+      }
+    }
+  },
+  "stringReplacements": {
+    "https://<new-foundry-account>.services.ai.azure.com": "https://<existing-foundry-account>.services.ai.azure.com"
+  },
+  "diagnosticsMode": "map"
+}

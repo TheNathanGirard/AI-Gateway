@@ -1,0 +1,4 @@
+exports/
+backups/
+plans/
+*.local.json

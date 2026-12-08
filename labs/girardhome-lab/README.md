@@ -173,6 +173,14 @@ Streaming, bypass, isolated rate-limit checks, telemetry, and the experimental
 Decision endpoint each require a separate opt-in flag. The suite does not deploy
 resources or change gateway policies.
 
+### 🔄 Import APIs into an existing gateway
+
+See [APIM API migration](migration/README.md) to export individual APIs and
+policies from a new APIM instance and import them into an existing APIM instance,
+explicitly routing to your **existing Foundry backend**. The PowerShell/Azure CLI
+workflow defaults to preview and includes backups, dependency mappings,
+configuration verification, and guarded rollback.
+
 ### 🗑️ Clean up resources
 
 When you're finished with the lab, you should remove all your deployed resources from Azure to avoid extra charges and keep your Azure subscription uncluttered.
