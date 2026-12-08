@@ -145,6 +145,7 @@ dmypy.json
 #policy-updated.xml
 !.vscode/README.md
 !.vscode/settings.json
+!.vscode/mcp.json
 
 # Local .terraform directories
 **/.terraform/*

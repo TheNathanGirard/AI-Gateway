@@ -43,18 +43,28 @@ param inferenceAPIDisplayName string = 'Inference API'
 @description('The name of the Inference backend pool.')
 param inferenceBackendPoolName string = 'inference-backend-pool'
 
+@description('Suffix appended to each backend resource name. Use this when wiring a second API (e.g. Anthropic Messages API) against the SAME aiServicesConfig entries as another inferenceAPIModule invocation, so the generated backend resource names do not collide.')
+param backendNameSuffix string = ''
+
 @description('The inference API type')
 @allowed([
   'AzureOpenAIV1' // Azure OpenAI v1 (/openai/v1)
   'AzureOpenAI'   // Azure OpenAI (/openai) - needs the api-version query param
   'AzureAI'       // Azure AI (/models)
   'OpenAI'        // OpenAI (chat completions)
+  'Anthropic'     // Anthropic Messages API on Foundry (/anthropic)
   'PassThrough'   // passthrough API (using wildcard path)
 ])
 param inferenceAPIType string = 'AzureOpenAI'
 
 @description('The path to the inference API in the APIM service')
 param inferenceAPIPath string = 'inference' // Path to the inference API in the APIM service
+
+@description('Whether the inference API requires an APIM subscription key')
+param subscriptionRequired bool = true
+
+@description('Whether the Authorization bearer value can be used as an APIM subscription key')
+param subscriptionKeyBearerEnabled bool = true
 
 @description('Whether to configure the circuit breaker for the inference backend')
 param configureCircuitBreaker bool = false
@@ -68,7 +78,7 @@ var logSettings = {
   body: { bytes: 8192 }
 }
 
-var updatedPolicyXml = replace(policyXml, '{backend-id}', (length(aiServicesConfig) > 1) ? inferenceBackendPoolName : aiServicesConfig[0].name)
+var updatedPolicyXml = replace(policyXml, '{backend-id}', (length(aiServicesConfig) > 1) ? inferenceBackendPoolName : '${aiServicesConfig[0].name}${backendNameSuffix}')
 
 // ------------------
 //    RESOURCES
@@ -78,7 +88,7 @@ resource apimService 'Microsoft.ApiManagement/service@2024-06-01-preview' existi
   name: apiManagementName
 }
 
-var endpointPath = (inferenceAPIType == 'AzureOpenAIV1') ? 'openai/v1' : (inferenceAPIType == 'AzureOpenAI') ? 'openai' : (inferenceAPIType == 'AzureAI') ? 'models' : ''
+var endpointPath = (inferenceAPIType == 'AzureOpenAIV1') ? 'openai/v1' : (inferenceAPIType == 'AzureOpenAI') ? 'openai' : (inferenceAPIType == 'AzureAI') ? 'models' : (inferenceAPIType == 'Anthropic') ? 'anthropic' : ''
 
 // https://learn.microsoft.com/azure/templates/microsoft.apimanagement/service/apis
 resource api 'Microsoft.ApiManagement/service/apis@2025-03-01-preview' = {
@@ -97,9 +107,9 @@ resource api 'Microsoft.ApiManagement/service/apis@2025-03-01-preview' = {
       header: 'api-key'
       query: 'api-key'
       #disable-next-line BCP037
-      bearer: 'enabled'
+      bearer: subscriptionKeyBearerEnabled ? 'enabled' : 'disabled'
     }
-    subscriptionRequired: true
+    subscriptionRequired: subscriptionRequired
     type: 'http'
     value: string((inferenceAPIType == 'AzureOpenAIV1') ? loadJsonContent('./specs/AIFoundryOpenAIV1.json') : (inferenceAPIType == 'AzureOpenAI') ? loadJsonContent('./specs/AIFoundryOpenAI.json') : (inferenceAPIType == 'AzureAI') ? loadJsonContent('./specs/AIFoundryAzureAI.json') : (inferenceAPIType == 'OpenAI') ? loadJsonContent('./specs/LLMOpenAI.json') : loadJsonContent('./specs/PassThrough.json'))
   }
@@ -117,7 +127,7 @@ resource apiPolicy 'Microsoft.ApiManagement/service/apis/policies@2024-06-01-pre
 
 // https://learn.microsoft.com/azure/templates/microsoft.apimanagement/service/backends
 resource inferenceBackend 'Microsoft.ApiManagement/service/backends@2024-06-01-preview' =  [for (config, i) in aiServicesConfig: if(length(aiServicesConfig) > 0) {
-  name: config.name
+  name: '${config.name}${backendNameSuffix}'
   parent: apimService
   properties: {
     description: 'Inference backend'

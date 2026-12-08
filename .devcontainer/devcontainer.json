@@ -8,11 +8,14 @@
 		"ghcr.io/devcontainers/features/azure-cli:1": {
 			"installBicep": true,
 			"version": "latest"
+		},
+		"ghcr.io/devcontainers/features/terraform:1": {
+			"version": "latest"
 		}
 	},
 	"waitFor": "onCreateCommand",
-    "updateContentCommand": "curl -LsSf https://astral.sh/uv/install.sh | sh && $HOME/.local/bin/uv sync",
-    "postCreateCommand": "",
+    "updateContentCommand": "curl -LsSf https://astral.sh/uv/install.sh | sh && $HOME/.local/bin/uv sync && .venv/bin/az extension add --name application-insights --upgrade --allow-preview false --yes && .venv/bin/az extension add --name log-analytics --upgrade --allow-preview true --yes && curl -fsSL https://gh.io/copilot-install | bash && curl -fsSL https://claude.ai/install.sh | bash && curl -fsSL https://chatgpt.com/codex/install.sh | sh && curl -fsSL https://opencode.ai/v2/install | bash",
+	"postCreateCommand": "bash .devcontainer/install-azure-diagram-mcp.sh",
 	"customizations": {
 	  "codespaces": {
 		"openFiles": []
@@ -21,7 +24,11 @@
 		"extensions": [
 		  "ms-toolsai.jupyter",
 		  "ms-python.python",
-		  "ms-azuretools.vscode-bicep"
+		  "ms-azuretools.vscode-bicep",
+		  "ms-azuretools.vscode-apimanagement",
+		  "ms-azuretools.vscode-azureresourcegroups",
+		  "ms-windows-ai-studio.windows-ai-studio",
+		  "humao.rest-client"
 		]
 	  }
 	}

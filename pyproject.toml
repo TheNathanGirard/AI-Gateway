@@ -11,6 +11,8 @@ dependencies = [
     "requests",
     "jsonref",
     "python-dotenv",
+    "ipykernel",
+    "pip",
     "pandas",
     "matplotlib",
     "redis",
@@ -28,6 +30,7 @@ dependencies = [
     "azure-search-documents",
     "azure-functions",
     "azure-mgmt-apimanagement",
+    "azure-mgmt-resource",
     # MCP labs (root environment)
     "mcp==1.21.2",
     "autogen-core",

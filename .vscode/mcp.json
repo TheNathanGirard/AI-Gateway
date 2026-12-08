@@ -1,0 +1,10 @@
+{
+  "servers": {
+    "azure-diagram": {
+      "type": "stdio",
+      "command": "${env:HOME}/.local/share/azure-diagram-mcp/140eb320881ebd151f9c22486e135cd4b91e157d/.venv/bin/python",
+      "args": ["-c", "from azure_diagram_mcp_server.server import mcp; mcp.run()"],
+      "cwd": "${env:HOME}/.local/share/azure-diagram-mcp/140eb320881ebd151f9c22486e135cd4b91e157d"
+    }
+  }
+}

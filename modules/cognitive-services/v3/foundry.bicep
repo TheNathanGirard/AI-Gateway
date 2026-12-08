@@ -35,6 +35,15 @@ param appInsightsConnectionString string = ''
 @description('The resource ID for Application Insights')
 param appInsightsId string = ''
 
+@description('Organization legal name sent to Anthropic as model-provider attestation data for Claude (Anthropic) deployments')
+param claudeOrganizationName string = ''
+
+@description('Two-letter country code sent to Anthropic as model-provider attestation data for Claude (Anthropic) deployments')
+param claudeCountryCode string = ''
+
+@description('Lowercase industry value sent to Anthropic as model-provider attestation data for Claude (Anthropic) deployments')
+param claudeIndustry string = ''
+
 
 // ------------------
 //    VARIABLES
@@ -150,6 +159,9 @@ module modelDeployments 'deployments.bicep' = [for (config, i) in aiServicesConf
   params: {
     cognitiveServiceName: cognitiveServices[i].name
     modelsConfig: modelsConfig
+    claudeOrganizationName: claudeOrganizationName
+    claudeCountryCode: claudeCountryCode
+    claudeIndustry: claudeIndustry
   }
   dependsOn: [
     aiProject[i]
