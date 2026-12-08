@@ -184,7 +184,7 @@ resource "azapi_resource" "decision_deployment" {
   body = {
     sku = {
       name     = "DataZoneStandard"
-      capacity = 1
+      capacity = 10
     }
     properties = {
       model = {

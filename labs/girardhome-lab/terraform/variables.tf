@@ -88,6 +88,20 @@ variable "models" {
       capacity  = 650
     },
     {
+      name      = "gpt-6.2-sol"
+      publisher = "OpenAI"
+      version   = "2026-11-17"
+      sku       = "DataZoneStandard"
+      capacity  = 333
+    },
+    {
+      name      = "gpt-6.2-astra"
+      publisher = "OpenAI"
+      version   = "2026-11-17"
+      sku       = "DataZoneStandard"
+      capacity  = 333
+    },
+    {
       name      = "claude-opus-5-5"
       publisher = "Anthropic"
       version   = "2"

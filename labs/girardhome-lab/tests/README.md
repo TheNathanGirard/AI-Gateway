@@ -30,7 +30,7 @@ export APIM_GATEWAY_URL="https://<your-apim>.azure-api.net"
 export APIM_API_PATH="foundry"
 export APIM_AUTH_TYPE="EntraID" # or ApiKey; must match the deployment
 export APIM_TENANT_ID="<tenant-uuid>"
-export APIM_OPENAI_MODELS="gpt-6.1-terra,gpt-6.1-sol"
+export APIM_OPENAI_MODELS="gpt-6.1-terra,gpt-6.1-sol,gpt-6.2-sol,gpt-6.2-astra"
 export APIM_CLAUDE_MODELS="claude-opus-5-5,claude-sonnet-5-5,claude-haiku-5-5"
 ```
 

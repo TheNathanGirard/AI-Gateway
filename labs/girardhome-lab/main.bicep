@@ -101,7 +101,7 @@ resource decisionModel 'Microsoft.CognitiveServices/accounts/deployments@2025-06
   name: 'decision-1-1'
   sku: {
     name: 'DataZoneStandard'
-    capacity: 1
+    capacity: 10
   }
   properties: {
     model: {

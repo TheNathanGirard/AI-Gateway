@@ -128,7 +128,7 @@ resource backend 'Microsoft.ApiManagement/service/backends@2024-06-01-preview' =
 }
 
 resource api 'Microsoft.ApiManagement/service/apis@2025-03-01-preview' = {
-  name: 'decision-api'
+  name: 'decision-inference-api'
   parent: apim
   properties: {
     apiType: 'http'

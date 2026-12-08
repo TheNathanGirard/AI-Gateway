@@ -12,7 +12,7 @@ services:
   - Azure Monitor
   - Application Insights
 shortDescription: Govern GitHub Copilot's BYOK access to private Foundry models (GPT + Claude) through APIM using an identity swap, deployed to South Central US with DataZoneStandard.
-detailedDescription: Let developers use your own Azure AI Foundry models inside GitHub Copilot, Claude Code, Codex and OpenCode - using APIKeys or keyless with Entra-only - while a central Azure API Management gateway enforces per-user authorization, token limits, usage metering and no-bypass. Identity, not the network, makes the gateway non-bypassable. This variant of the ghcp-byok-foundry lab is pinned to the South Central US region and deploys OpenAI (gpt-6.1-terra/gpt-6.1-sol) and Azure-hosted Claude (Opus/Sonnet/Haiku 5.5) models, all confirmed non-deprecated and available with the DataZoneStandard SKU in that region.
+detailedDescription: Let developers use your own Azure AI Foundry models inside GitHub Copilot, Claude Code, Codex and OpenCode - using APIKeys or keyless with Entra-only - while a central Azure API Management gateway enforces per-user authorization, token limits, usage metering and no-bypass. Identity, not the network, makes the gateway non-bypassable. This variant of the ghcp-byok-foundry lab is pinned to the South Central US region and deploys OpenAI (gpt-6.1-terra/gpt-6.1-sol/gpt-6.2-sol/gpt-6.2-astra) and Azure-hosted Claude (Opus/Sonnet/Haiku 5.5) models, all available with the DataZoneStandard SKU in that region.
 tags: []
 authors:
   - Nathan Girard
@@ -28,9 +28,9 @@ For a shareable, developer-focused view of the gateway endpoints and their uses,
 
 For an alternative, standalone Terraform deployment, see the [Terraform configuration](terraform/README.md).
 
-The lab also deploys **Microsoft-Decision-1.1** as `decision-1-1` with DataZoneStandard capacity 1. Send Decision API requests to `POST <gateway>/foundry/decision` with `"model": "decision-1-1"`; the gateway forwards them to the Foundry `systemone` endpoint. See the [Microsoft Decision API guide](https://learn.microsoft.com/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision) for the request schema. The endpoint uses the selected authentication mode and limits each caller to 60 requests per minute. Its token usage is not included in the LLM token limits, token metrics, or FinOps chargeback reports, because APIM's LLM token policies do not support the Decision API schema.
+The lab also deploys **Microsoft-Decision-1.1** as `decision-1-1` with DataZoneStandard capacity 10. Send Decision API requests to `POST <gateway>/foundry/decision` with `"model": "decision-1-1"`; the gateway forwards them to the Foundry `systemone` endpoint. See the [Microsoft Decision API guide](https://learn.microsoft.com/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision) for the request schema. The endpoint uses the selected authentication mode and limits each caller to 60 requests per minute. Its token usage is not included in the LLM token limits, token metrics, or FinOps chargeback reports, because APIM's LLM token policies do not support the Decision API schema.
 
-This is a **South Central US** variant of the [ghcp-byok-foundry](../ghcp-byok-foundry/README.md) lab: the Foundry resource is deployed to `southcentralus`, and every model is deployed with the **DataZoneStandard** SKU rather than GlobalStandard. Only models confirmed to be non-deprecated and available for DataZoneStandard deployment in South Central US are used — see the [region availability for Foundry Models sold by Azure](https://learn.microsoft.com/azure/ai-foundry/openai/concepts/models-sold-directly-by-azure-region-availability) page for the current matrix before adding or changing a model. Alongside the OpenAI models (`gpt-6.1-terra`, `gpt-6.1-sol`), the lab also deploys **Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5** — the **Hosted on Azure** (`model.version = "2"`) option, not Anthropic-hosted — on the same Foundry account. Claude answers on a different surface (the Anthropic **Messages API**, `/anthropic/v1/messages`), so it gets its own APIM API + backend (`claudeInferenceAPIModule` in [main.bicep](main.bicep)) wired with the SAME auth policy, managed-identity token swap and FinOps metering as the OpenAI models. Deploying Claude requires accepting Anthropic's Azure Marketplace commercial terms; every Claude request carries the `claude_organization_name` / `claude_country_code` / `claude_industry` attestation values set in the notebook's initialization cell.
+This is a **South Central US** variant of the [ghcp-byok-foundry](../ghcp-byok-foundry/README.md) lab: the Foundry resource is deployed to `southcentralus`, and every model is deployed with the **DataZoneStandard** SKU rather than GlobalStandard. Only models confirmed to be available for DataZoneStandard deployment in South Central US are used — see the [region availability for Foundry Models sold by Azure](https://learn.microsoft.com/azure/ai-foundry/openai/concepts/models-sold-directly-by-azure-region-availability) page for the current matrix before adding or changing a model. Alongside the OpenAI models (`gpt-6.1-terra`, `gpt-6.1-sol`, `gpt-6.2-sol`, `gpt-6.2-astra`), the lab also deploys **Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5** — the **Hosted on Azure** (`model.version = "2"`) option, not Anthropic-hosted — on the same Foundry account. Claude answers on a different surface (the Anthropic **Messages API**, `/anthropic/v1/messages`), so it gets its own APIM API + backend (`claudeInferenceAPIModule` in [main.bicep](main.bicep)) wired with the SAME auth policy, managed-identity token swap and FinOps metering as the OpenAI models. Deploying Claude requires accepting Anthropic's Azure Marketplace commercial terms; every Claude request carries the `claude_organization_name` / `claude_country_code` / `claude_industry` attestation values set in the notebook's initialization cell.
 
 Let developers use **your own Azure AI Foundry model inside GitHub Copilot** (keyless, Entra-only), with a central **Azure API Management** gateway enforcing four things that don't come together out of the box:
 
@@ -49,7 +49,7 @@ sequenceDiagram
     participant Entra as Entra ID
     participant APIM as APIM gateway (Basic v2 + MI)
     participant Graph as Microsoft Graph
-    participant F as Foundry (gpt-6.1-terra / gpt-6.1-sol)
+    participant F as Foundry (GPT 6.1 / GPT 6.2 deployments)
 
     Dev->>Entra: sign in → token (aud=cognitiveservices)
     Entra-->>Dev: developer token (contains user's oid)
@@ -128,6 +128,9 @@ For an Entra-authenticated OpenAI-compatible model provider, see the
 automatic OAuth discovery applies to remote MCP servers; do not assume the
 inference provider automatically signs in or refreshes tokens from this metadata.
 
+For both CLIs, lab-local OpenCode configuration, and a refreshing Claude Code
+credential helper, see [OpenCode and Claude Code through APIM](clients/README.md).
+
 ### 🧩 Use it from GitHub Copilot CLI (BYOK)
 
 [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-llm-models) supports BYOK via a `providers.json` file (`~/.copilot/providers.json`, or the path set in `COPILOT_PROVIDERS_CONFIG`). This lab's `AzureOpenAIV1` inference type exposes the unified `/openai/v1/chat/completions` surface, so the gateway is wire-compatible with the CLI's **`openai`** provider type (not its `azure` type, which targets the older deployment-path API shape).
@@ -140,7 +143,7 @@ inference provider automatically signs in or refreshes tokens from this metadata
 [Claude Code](https://code.claude.com/docs) talks to any Anthropic-Messages-API-compatible endpoint via two generic environment variables — `ANTHROPIC_BASE_URL` (the base URL; `/v1/messages` is appended automatically) and `ANTHROPIC_AUTH_TOKEN` (sent as a bearer token). Point both at the gateway's Claude path (`<gateway>/foundry/anthropic`) so Claude Code's traffic is metered, attributed and governed exactly like the OpenAI-compatible models — same policy, same FinOps workbook, same no-bypass guarantee.
 
 - **`ApiKey` mode** works out of the box — the APIM subscription key doubles as the bearer token, same `bearer: 'enabled'` mechanism used by Copilot CLI above. The notebook's [🧩 Use it from the Claude Code CLI](girardhome-lab.ipynb) cell prints ready-to-export environment variables.
-- **`EntraID` mode is not automatic for the CLI**, for the same reason as Copilot CLI above — prefer `ApiKey` mode when targeting Claude Code.
+- **`EntraID` mode** can use the [Claude Code launcher and credential helper](clients/README.md#4-claude-code-foreground-launcher-with-a-credential-helper), which obtains current Cognitive Services tokens through Azure CLI. A static `ANTHROPIC_AUTH_TOKEN` export does not refresh automatically.
 
 Select a deployed family with `claude --model claude-opus-5-5` (or `claude-sonnet-5-5` / `claude-haiku-5-5`).
 
