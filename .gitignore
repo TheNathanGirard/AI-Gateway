@@ -185,6 +185,8 @@ override.tf.json
 # Ignore CLI configuration files
 .terraformrc
 terraform.rc
+terraform.tfstate*
+tfplan*
 
 # Ignore Gradio temp files
 .gradio

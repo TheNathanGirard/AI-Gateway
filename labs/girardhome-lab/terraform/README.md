@@ -3,6 +3,9 @@
 This Terraform configuration provides a standalone deployment of the
 `girardhome-lab` resources under `labs/girardhome-lab`.
 
+To deploy individual APIs to an existing APIM gateway and Foundry account,
+use the [API-only Terraform configurations](apis/README.md).
+
 ## Authenticate
 
 ```bash

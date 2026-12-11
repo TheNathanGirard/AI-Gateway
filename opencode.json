@@ -1,0 +1,18 @@
+{
+  "skills": [".github/skills"],
+  "mcp": {
+    "servers": {
+      "azure": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@azure/mcp@latest",
+          "server",
+          "start",
+          "--read-only"
+        ]
+      }
+    }
+  }
+}

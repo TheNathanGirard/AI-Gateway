@@ -27,10 +27,10 @@
              │ 2) AUTHORIZE: is the developer a member of the approved group?      │
              │ We ask Microsoft Graph, using APIM's OWN managed identity, whether  │
              │ the oid is a (transitive) member of the allowed security group.     │
-             │ The answer is cached per-oid for 1 hour to avoid a Graph call per   │
-             │ request. Not a member => 403.                                       │
+             │ Cache each answer for 1 hour, scoped to the tenant, group and oid.  │
+             │ Not a member => 403.                                               │
              └─────────────────────────────────────────────────────────────────────┘ -->
-        <cache-lookup-value key="@(&quot;grp-&quot; + (string)context.Variables[&quot;oid&quot;])" variable-name="inGroup" />
+        <cache-lookup-value key="@(&quot;grp-{tenant-id}-{group-id}-&quot; + (string)context.Variables[&quot;oid&quot;])" variable-name="inGroup" />
         <choose>
             <when condition="@(!context.Variables.ContainsKey(&quot;inGroup&quot;))">
                 <authentication-managed-identity resource="https://graph.microsoft.com" output-token-variable-name="graphToken" />
@@ -45,7 +45,7 @@
                     </set-header>
                 </send-request>
                 <set-variable name="inGroup" value="@(((IResponse)context.Variables[&quot;grp&quot;]).Body.As&lt;JObject&gt;()[&quot;value&quot;].HasValues)" />
-                <cache-store-value key="@(&quot;grp-&quot; + (string)context.Variables[&quot;oid&quot;])" value="@((bool)context.Variables[&quot;inGroup&quot;])" duration="3600" />
+                <cache-store-value key="@(&quot;grp-{tenant-id}-{group-id}-&quot; + (string)context.Variables[&quot;oid&quot;])" value="@((bool)context.Variables[&quot;inGroup&quot;])" duration="3600" />
             </when>
         </choose>
         <choose>

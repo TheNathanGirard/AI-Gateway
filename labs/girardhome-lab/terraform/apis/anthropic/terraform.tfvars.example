@@ -1,0 +1,16 @@
+deployment = {
+  apim_resource_id = "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/shared-rg/providers/Microsoft.ApiManagement/service/shared-apim"
+  foundry_endpoint = "https://existing-foundry.services.ai.azure.com"
+  auth_type        = "EntraID"
+  tenant_id        = "22222222-2222-2222-2222-222222222222"
+  allowed_group_id = "33333333-3333-3333-3333-333333333333"
+
+  # api_name                 = "anthropic-inference-api"
+  # api_path                 = "foundry/anthropic"
+  # backend_name             = "anthropic-inference-api-backend"
+  # token_rate_limit_enabled = true
+
+  # Use full resource IDs of existing loggers on the APIM service above.
+  # azure_monitor_logger_id        = "<apim_resource_id>/loggers/azuremonitor"
+  # application_insights_logger_id = "<apim_resource_id>/loggers/appinsights-logger"
+}

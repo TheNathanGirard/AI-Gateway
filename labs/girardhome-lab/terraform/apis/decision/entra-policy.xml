@@ -1,0 +1,59 @@
+<policies>
+  <inbound>
+    <base />
+    <validate-azure-ad-token tenant-id="{tenant-id}" output-token-variable-name="jwt"
+      failed-validation-httpcode="401" failed-validation-error-message="Unauthorized. A valid Entra token is required.">
+      <audiences>
+        <audience>https://cognitiveservices.azure.com</audience>
+      </audiences>
+    </validate-azure-ad-token>
+    <set-variable name="oid" value="@(((Jwt)context.Variables[&quot;jwt&quot;]).Claims.GetValueOrDefault(&quot;oid&quot;, new string[]{&quot;&quot;})[0])" />
+    <cache-lookup-value key="@(&quot;decision-grp-{tenant-id}-{group-id}-&quot; + (string)context.Variables[&quot;oid&quot;])" variable-name="inGroup" />
+    <choose>
+      <when condition="@(!context.Variables.ContainsKey(&quot;inGroup&quot;))">
+        <authentication-managed-identity resource="https://graph.microsoft.com" output-token-variable-name="graphToken" />
+        <send-request mode="new" response-variable-name="grp" timeout="10" ignore-error="false">
+          <set-url>@($"https://graph.microsoft.com/v1.0/groups/{group-id}/transitiveMembers/microsoft.graph.user?$count=true&amp;$filter=id%20eq%20'{(string)context.Variables["oid"]}'&amp;$select=id")</set-url>
+          <set-method>GET</set-method>
+          <set-header name="Authorization" exists-action="override">
+            <value>@("Bearer " + (string)context.Variables["graphToken"])</value>
+          </set-header>
+          <set-header name="ConsistencyLevel" exists-action="override">
+            <value>eventual</value>
+          </set-header>
+        </send-request>
+        <set-variable name="inGroup" value="@(((IResponse)context.Variables[&quot;grp&quot;]).Body.As&lt;JObject&gt;()[&quot;value&quot;].HasValues)" />
+        <cache-store-value key="@(&quot;decision-grp-{tenant-id}-{group-id}-&quot; + (string)context.Variables[&quot;oid&quot;])" value="@((bool)context.Variables[&quot;inGroup&quot;])" duration="3600" />
+      </when>
+    </choose>
+    <choose>
+      <when condition="@(!(bool)context.Variables[&quot;inGroup&quot;])">
+        <return-response>
+          <set-status code="403" reason="Forbidden" />
+          <set-header name="Content-Type" exists-action="override">
+            <value>application/json</value>
+          </set-header>
+          <set-body>{"error":"Forbidden. You are not a member of an authorized group."}</set-body>
+        </return-response>
+      </when>
+    </choose>
+    <rate-limit-by-key calls="60" renewal-period="60" counter-key="@(&quot;decision-rpm-&quot; + (string)context.Variables[&quot;oid&quot;])" />
+    <set-backend-service backend-id="{backend-id}" />
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+  </outbound>
+  <on-error>
+    <base />
+    <choose>
+      <when condition="@(context.Response != null &amp;&amp; context.Response.StatusCode == 401)">
+        <set-header name="WWW-Authenticate" exists-action="override">
+          <value>@($"Bearer error=\"invalid_token\", error_description=\"A valid Entra token is required\", resource_metadata=\"{context.Request.OriginalUrl.Scheme}://{context.Request.OriginalUrl.Host}/.well-known/oauth-protected-resource\"")</value>
+        </set-header>
+      </when>
+    </choose>
+  </on-error>
+</policies>

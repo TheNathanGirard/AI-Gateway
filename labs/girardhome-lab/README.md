@@ -27,6 +27,7 @@ authors:
 For a shareable, developer-focused view of the gateway endpoints and their uses, see the [Developer API Map](diagrams/developer-api.md).
 
 For an alternative, standalone Terraform deployment, see the [Terraform configuration](terraform/README.md).
+To deploy individual APIs to an existing gateway, see the [API-only Terraform configurations](terraform/apis/README.md).
 
 The lab also deploys **Microsoft-Decision-1.1** as `decision-1-1` with DataZoneStandard capacity 10. Send Decision API requests to `POST <gateway>/foundry/decision` with `"model": "decision-1-1"`; the gateway forwards them to the Foundry `systemone` endpoint. See the [Microsoft Decision API guide](https://learn.microsoft.com/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision) for the request schema. The endpoint uses the selected authentication mode and limits each caller to 60 requests per minute. Its token usage is not included in the LLM token limits, token metrics, or FinOps chargeback reports, because APIM's LLM token policies do not support the Decision API schema.
 
